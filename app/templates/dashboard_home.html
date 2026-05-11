@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — {{ nome_usuario }}{% endblock %}
+
+{% block styles %}
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #0f172a;
+      color: #e5e7eb;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      padding: 1.5rem 1.25rem;
+      border-right: 1px solid #1f2937;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #020617;
+    }
+
+    .sidebar-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-title span:first-child {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+
+    .sidebar-title span:last-child {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      color: #9ca3af;
+      font-size: 0.9rem;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
+    }
+
+    .nav-link span.icon {
+      font-size: 0.95rem;
+    }
+
+    .nav-link:hover {
+      background-color: #111827;
+      color: #f9fafb;
+      transform: translateX(2px);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(90deg, #22c55e33, #22c55e11);
+      color: #bbf7d0;
+    }
+
+    .nav-link.danger {
+      color: #fca5a5;
+    }
+
+    .nav-link.danger:hover {
+      background-color: #7f1d1d;
+      color: #fee2e2;
+    }
+
+    .content {
+      padding: 1.5rem 1.75rem;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .content-header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f9fafb;
+      margin: 0;
+    }
+
+    .content-header span {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      background-color: #020617;
+      color: #e5e7eb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn span.icon {
+      font-size: 0.9rem;
+    }
+
+    .btn:hover {
+      background-color: #111827;
+      border-color: #22c55e;
+      transform: translateY(-1px);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #1f2937, #020617);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      border: 1px solid #1f2937;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .card-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .section {
+      margin-top: 1.25rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .table thead {
+      background-color: #020617;
+    }
+
+    .table th,
+    .table td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .table th {
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    .table td {
+      color: #e5e7eb;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.75rem;
+      border: 1px solid #1f2937;
+    }
+
+    .tag.income {
+      color: #bbf7d0;
+      border-color: #16a34a66;
+      background-color: #022c2266;
+    }
+
+    .tag.expense {
+      color: #fecaca;
+      border-color: #b91c1c66;
+      background-color: #450a0a66;
+    }
+
+    .tag.investment {
+      color: #bfdbfe;
+      border-color: #1d4ed866;
+      background-color: #0b112066;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+    .btn-icon:hover { opacity: 1; }
+    .cell-actions { white-space: nowrap; }
+    .empty-state, .error-state { color: #9ca3af; font-style: italic; text-align: center; padding: 1rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.modal-visible {
+      display: flex;
+    }
+    .modal-box {
+      background: linear-gradient(180deg, #1f2937, #0f172a);
+      border-radius: 1rem;
+      border: 1px solid #1f2937;
+      max-width: 420px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #1f2937;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.1rem; color: #f9fafb; }
+    .modal-close {
+      background: none; border: none; color: #9ca3af; cursor: pointer;
+      font-size: 1.5rem; line-height: 1; padding: 0.25rem;
+    }
+    .modal-close:hover { color: #f9fafb; }
+    .modal-body { padding: 1.25rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 0.35rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.95rem;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #22c55e;
+    }
+    .form-group textarea { min-height: 60px; resize: vertical; }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.25rem;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+    .btn-secondary:hover { border-color: #6b7280; color: #e5e7eb; }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid #dc2626;
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background-color: #7f1d1d; border-color: #dc2626; color: #fee2e2; }
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      color: #020617;
+      font-weight: 600;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    @media (max-width: 900px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        padding-bottom: 1rem;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="avatar">
+          {{ nome_usuario[0]|upper if nome_usuario }}
+        </div>
+        <div class="sidebar-title">
+          <span>Financeiro Pro</span>
+          <span>{{ nome_usuario }}</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Visão geral</div>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#"><span class="icon">📊</span>Dashboard</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Lançamentos</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#" data-modal-open="modal-novo-ganho"><span class="icon">➕</span>Novo ganho</a></li>
+          <li><a class="nav-link" href="#" data-modal-open="modal-novo-gasto"><span class="icon">➖</span>Novo gasto</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">➖</span>Novo gasto</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">🔁</span>Nova transferência</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">📈</span>Novo investimento</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Relatórios</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#"><span class="icon">📄</span>Extrato</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">🏷️</span>Por categoria</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">🗓️</span>Por período</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Configurações</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#"><span class="icon">🙍</span>Perfil do usuário</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">🏦</span>Contas e carteiras</a></li>
+          <li><a class="nav-link" href="#"><span class="icon">📂</span>Categorias</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Sessão</div>
+        <ul class="nav-list">
+          <li><a class="nav-link danger" href="/auth/logout"><span class="icon">↩️</span>Sair</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="content">
+      <header class="content-header">
+        <div>
+          <h1>Olá, {{ nome_usuario }} 👋</h1>
+          <span>Visão geral rápida da sua vida financeira.</span>
+        </div>
+        <div class="quick-actions">
+          <a href="#" class="btn" data-modal-open="modal-novo-ganho"><span class="icon">➕</span>Novo ganho</a>
+          <a href="#" class="btn btn-danger" data-modal-open="modal-novo-gasto"><span class="icon">➖</span>Novo gasto</a>
+          <a href="#" class="btn"><span class="icon">➖</span>Novo gasto</a>
+          <a href="#" class="btn"><span class="icon">📈</span>Novo investimento</a>
+        </div>
+      </header>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Saldo geral</span>
+          </div>
+          <div class="card-value">R$ 0,00</div>
+          <div class="card-subtitle">Será calculado a partir das contas e lançamentos.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Ganhos (mês atual)</span>
+          </div>
+          <div class="card-value" id="card-ganhos-valor">R$ 0,00</div>
+          <div class="card-subtitle">Somatório de todos os lançamentos de receita do mês.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Gastos (mês atual)</span>
+          </div>
+          <div class="card-value">R$ 0,00</div>
+          <div class="card-subtitle">Somatório de todos os lançamentos de despesa do mês.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Investimentos</span>
+          </div>
+          <div class="card-value">R$ 0,00</div>
+          <div class="card-subtitle">Patrimônio investido consolidado (a definir).</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Últimos lançamentos</span>
+          <a href="#" class="btn"><span class="icon">📄</span>Ver extrato completo</a>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Categoria</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-ganhos-body">
+            <tr>
+              <td colspan="6" class="empty-state">Carregando...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Novo Ganho -->
+  <div id="modal-novo-ganho" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Novo ganho</h2>
+        <button type="button" class="modal-close" data-modal-close="modal-novo-ganho" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="ganho-form">
+          <div class="form-group">
+            <label for="ganho-conta">Conta</label>
+            <select id="ganho-conta" name="conta_id" required>
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ganho-categoria">Categoria</label>
+            <select id="ganho-categoria" name="categoria_id" required>
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ganho-valor">Valor (R$)</label>
+            <input type="number" id="ganho-valor" name="valor" step="0.01" min="0.01" placeholder="0,00" required>
+          </div>
+          <div class="form-group">
+            <label for="ganho-data">Data</label>
+            <input type="date" id="ganho-data" name="data_transacao" required>
+          </div>
+          <div class="form-group">
+            <label for="ganho-descricao">Descrição (opcional)</label>
+            <textarea id="ganho-descricao" name="descricao" placeholder="Ex: Salário de março"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal-close="modal-novo-ganho">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <!-- Modal Novo Gasto -->
+  <div id="modal-novo-gasto" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Novo gasto</h2>
+        <button type="button" class="modal-close" data-modal-close="modal-novo-gasto" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="gasto-form">
+          <div class="form-group">
+            <label for="gasto-conta">Conta</label>
+            <select id="gasto-conta" name="conta_id" required>
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gasto-categoria">Categoria</label>
+            <select id="gasto-categoria" name="categoria_id" required>
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gasto-valor">Valor (R$)</label>
+            <input type="number" id="gasto-valor" name="valor" step="0.01" min="0.01" placeholder="0,00" required>
+          </div>
+          <div class="form-group">
+            <label for="gasto-data">Data</label>
+            <input type="date" id="gasto-data" name="data_transacao" required>
+          </div>
+          <div class="form-group">
+            <label for="gasto-descricao">Descrição (opcional)</label>
+            <textarea id="gasto-descricao" name="descricao" placeholder="Ex: Conta de luz"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal-close="modal-novo-gasto">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
